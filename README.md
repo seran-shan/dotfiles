@@ -26,6 +26,7 @@ dotfiles
 ├── nvim/         LazyVim, with lazy-lock.json pinned
 ├── opencode/
 ├── agents/       AGENTS.md, one file read by Claude Code, Codex and OpenCode
+├── agent-browser/  shim so agent-browser runs signed Chrome (passkeys, Touch ID)
 ├── claude/       settings.json
 ├── codex/        config.toml (portable preferences only)
 ├── cursor/       settings + keybindings
@@ -51,7 +52,7 @@ The justfile lists which mechanism each tool uses. Directory location does not d
 
 |  | Tools | For | Why |
 | --- | --- | --- | --- |
-| **Symlink** `just link` | zsh git ssh ghostty tmux nvim opencode agents | Config the tool only reads | Editing the file in `~` edits the repo. Nothing to sync. |
+| **Symlink** `just link` | zsh git ssh ghostty tmux nvim opencode agents agent-browser | Config the tool only reads | Editing the file in `~` edits the repo. Nothing to sync. |
 | **Copy** `just sync` · `just editors` | claude codex cursor vscode | Config the tool rewrites at runtime | These write project-trust records, cache paths and UI state back into their own config files. Symlinked, that machine state would land in the git worktree. |
 
 The live `~/.codex/config.toml` is around 80% generated content. Only the portable preferences are committed.

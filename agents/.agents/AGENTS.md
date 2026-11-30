@@ -27,3 +27,4 @@
 - zsh (`~/.config/zsh/conf.d/`), Homebrew (`~/dotfiles/Brewfile`), `just` (check the justfile first), `rg`, `fd`, `ast-grep`.
 - Never commit, push or rewrite history unless asked in that turn.
 - Machine-local secrets go in the gitignored `~/.zshrc.local`, never in a tracked file.
+- agent-browser is preconfigured to launch signed Google Chrome, so passkey / Touch ID / iCloud Keychain sign-in works. Open sign-in flows with `headed: true` (passkey prompts never appear headless) and do not override `executablePath`, `--engine`, or run `agent-browser install`: Chrome for Testing can only offer a USB security key.

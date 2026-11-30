@@ -15,7 +15,7 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
 DOTFILES := justfile_directory()
-STOW_PKGS := "zsh git ssh ghostty tmux nvim opencode agents"
+STOW_PKGS := "zsh git ssh ghostty tmux nvim opencode agents agent-browser"
 COPY_PKGS := "claude codex cursor vscode"
 
 # .stowrc holds the same flags so a bare `stow zsh` from this directory behaves
@@ -55,7 +55,7 @@ link:
     # .stowrc) then links only the files inside them. Without this, a fresh
     # machine would get ~/.ssh as a symlink INTO this public repository.
     install -d -m 700 "$HOME/.ssh"
-    install -d -m 755 "$HOME/.config" "$HOME/.claude" "$HOME/.agents" "$HOME/.codex"
+    install -d -m 755 "$HOME/.config" "$HOME/.claude" "$HOME/.agents" "$HOME/.codex" "$HOME/.agent-browser"
     for pkg in {{STOW_PKGS}}; do
         # ${pkg} braces are REQUIRED: a bare $pkg immediately followed by a
         # multi-byte character (the ellipsis) makes bash read those bytes as
@@ -68,6 +68,14 @@ link:
     # point at ~/.agents/AGENTS.md, so neither needs anything here.
     mkdir -p "$HOME/.codex"
     ln -sfn "$HOME/.agents/AGENTS.md" "$HOME/.codex/AGENTS.md"
+    # agent-browser must launch signed Chrome via the stowed shim (see the comment
+    # in chrome-launchservices.sh). It cannot expand ~ in executablePath, so the
+    # config is generated with this machine's $HOME rather than stowed. Any other
+    # keys already in the file are kept.
+    ab_cfg="$HOME/.agent-browser/config.json"
+    [[ -f "$ab_cfg" ]] || echo '{}' > "$ab_cfg"
+    jq --arg p "$HOME/.agent-browser/chrome-launchservices.sh" '.executablePath = $p' "$ab_cfg" > "$ab_cfg.tmp"
+    mv "$ab_cfg.tmp" "$ab_cfg"
     echo "Linked. Run 'just sync' for the copy-tier configs."
 
 # Remove every symlink this repo created.
@@ -223,7 +231,7 @@ doctor:
     # symlink. What actually matters is where the path physically resolves.
     for f in .zshrc .gitconfig .ssh/config .tmux.conf .config/ghostty/config \
              .config/nvim/init.lua .config/opencode/opencode.json .agents/AGENTS.md \
-             .claude/CLAUDE.md .codex/AGENTS.md; do
+             .claude/CLAUDE.md .codex/AGENTS.md .agent-browser/chrome-launchservices.sh; do
         if [[ ! -e "$HOME/$f" ]]; then printf '   missing %s\n' "$f"; fail=1; continue; fi
         # `realpath` follows symlinks on the FILE too. Resolving only the
         # parent with `pwd -P` misses the common case where the file itself
@@ -247,6 +255,14 @@ doctor:
             *) printf '   DOUBLE  %s (in both lists)\n' "$d"; fail=1 ;;
         esac
     done
+    echo "── agent-browser launches signed Chrome through the shim"
+    ab_want="$HOME/.agent-browser/chrome-launchservices.sh"
+    ab_got="$(jq -r '.executablePath' "$HOME/.agent-browser/config.json" 2>/dev/null || echo unreadable)"
+    if [[ "$ab_got" == "$ab_want" && -x "$ab_want" && -d "/Applications/Google Chrome.app" ]]; then
+        echo "   ok      executablePath"
+    else
+        echo "   FAIL    executablePath is '$ab_got' (want $ab_want and Google Chrome installed; run 'just link')"; fail=1
+    fi
     echo "── config parses"
     zsh -n "$HOME/.zshrc" 2>/dev/null && echo "   ok      .zshrc syntax" || { echo "   FAIL    .zshrc syntax"; fail=1; }
     git config --file "$HOME/.gitconfig" --list >/dev/null 2>&1 && echo "   ok      .gitconfig" || { echo "   FAIL    .gitconfig"; fail=1; }

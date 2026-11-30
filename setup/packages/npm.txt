@@ -20,6 +20,9 @@ wrangler
 prisma
 
 # ─── Browser automation ──────────────────────────────────────────────────────
+# agent-browser runs real Chrome via ~/.agent-browser/chrome-launchservices.sh
+# (agent-browser/ stow package); `agent-browser install` (Chrome for Testing) is not needed.
+agent-browser
 playwright
 playwright-extra
 puppeteer-extra-plugin-stealth
