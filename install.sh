@@ -149,7 +149,7 @@ Remaining steps, each run by hand:
 
   just tools      install npm / pnpm / go / uv global packages
   just editors    copy VS Code and Cursor settings into place
-  just calendar-providers    build and install the Zoom and Teams Calendar extensions
+  just video-calls      add Zoom, Teams, Meet and more to Calendar's video call menu
   just nvim       bootstrap Neovim plugins
   just hooks      install the gitleaks pre-commit hook
   just macos      apply system preferences (review setup/macos.sh first)

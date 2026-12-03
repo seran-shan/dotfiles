@@ -105,17 +105,17 @@ brew-check:
 brew-prune:
     brew bundle cleanup --file="{{DOTFILES}}/Brewfile"
 
-# Build Calendar Providers with the Zoom and Teams icons installed on this Mac.
-calendar-providers:
+# Build and install Video Calls for Calendar at a reviewed commit. Meeting links stay in its settings.
+video-calls:
     #!/usr/bin/env bash
     set -euo pipefail
-    revision='302ccbd1603fc4d5c7fee1a0b5553d4d824117f3'
+    revision='e732767410ea62be02b3b08a80cc4b1799aa3564'
     source_dir="$(mktemp -d)"
     trap 'rm -rf "$source_dir"' EXIT
     git -C "$source_dir" init --quiet
-    git -C "$source_dir" fetch --quiet --depth=1 https://github.com/seran-shan/calendar-providers.git "$revision"
+    git -C "$source_dir" fetch --quiet --depth=1 https://github.com/seran-shan/apple-calendar-video-calls.git "$revision"
     git -C "$source_dir" checkout --quiet --detach FETCH_HEAD
-    (cd "$source_dir" && bash scripts/install.sh --no-open)
+    just --justfile "$source_dir/justfile" --working-directory "$source_dir" install
 
 # ─── Language-manager globals ────────────────────────────────────────────────
 

@@ -78,7 +78,7 @@ It then prints the remaining steps. They are manual because they are slow or cha
 ```bash
 just tools      # npm / pnpm / go / uv globals
 just editors    # VS Code and Cursor settings
-just calendar-providers    # build and install the Zoom and Teams Calendar extensions
+just video-calls      # Zoom, Teams, Meet and more in Calendar's Add Video Call menu
 just nvim       # LazyVim plugins, headless
 just hooks      # pre-commit: gitleaks, shellcheck, prettier, private-key detection
 just macos      # system preferences; read setup/macos.sh first
