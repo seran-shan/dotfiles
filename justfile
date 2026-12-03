@@ -105,6 +105,18 @@ brew-check:
 brew-prune:
     brew bundle cleanup --file="{{DOTFILES}}/Brewfile"
 
+# Build Calendar Providers with the Zoom and Teams icons installed on this Mac.
+calendar-providers:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    revision='784a83fbfc4bfdb4046d7cbc24f6561ca1bfdc47'
+    source_dir="$(mktemp -d)"
+    trap 'rm -rf "$source_dir"' EXIT
+    git -C "$source_dir" init --quiet
+    git -C "$source_dir" fetch --quiet --depth=1 https://github.com/seran-shan/calendar-providers.git "$revision"
+    git -C "$source_dir" checkout --quiet --detach FETCH_HEAD
+    (cd "$source_dir" && bash scripts/install.sh --no-open)
+
 # ─── Language-manager globals ────────────────────────────────────────────────
 
 # Install the npm / pnpm / go / uv packages listed in setup/packages/.
