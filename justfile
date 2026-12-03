@@ -109,7 +109,7 @@ brew-prune:
 calendar-providers:
     #!/usr/bin/env bash
     set -euo pipefail
-    revision='784a83fbfc4bfdb4046d7cbc24f6561ca1bfdc47'
+    revision='302ccbd1603fc4d5c7fee1a0b5553d4d824117f3'
     source_dir="$(mktemp -d)"
     trap 'rm -rf "$source_dir"' EXIT
     git -C "$source_dir" init --quiet
