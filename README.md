@@ -97,7 +97,7 @@ Then the steps no script can do:
 - Edit `~/.gitconfig.local`: git cannot commit until `name` and `email` are set. Once `just ssh-key` has run, uncomment the signing lines.
 - Start Apple's container runtime: `brew services start container`, then once `container system kernel set --recommended`.
 - `just terminfo` so Rex's terminal type works locally and over SSH.
-- Sign in to 1Password, Tailscale and Grok Build, and turn on Grok Build's Privacy Mode.
+- Sign in to Tailscale and Grok Build, and turn on Grok Build's Privacy Mode.
 
 ### Existing machine
 
