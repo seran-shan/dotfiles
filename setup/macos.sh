@@ -23,6 +23,46 @@ echo "Applying macOS defaults…"
 sudo -v
 while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 
+# ─── Date, time and units ────────────────────────────────────────────────────
+# A fresh Mac set up in English starts on US defaults: Pacific time, a 12-hour
+# clock, Fahrenheit and inches. The UI stays in English; everything below is
+# Norwegian region conventions.
+
+# Home time zone, used until location-based switching takes over (below).
+# Override for one run: TIMEZONE=Europe/London just macos
+TIMEZONE="${TIMEZONE:-Europe/Oslo}"
+sudo systemsetup -setusingnetworktime on >/dev/null
+sudo systemsetup -settimezone "$TIMEZONE" >/dev/null
+# Follow the time zone when travelling. Only takes effect while Location
+# Services is on (System Settings > Privacy & Security > Location Services);
+# otherwise the zone above stays.
+sudo defaults write /Library/Preferences/com.apple.timezone.auto Active -bool true
+
+# 24-hour clock everywhere, the menu bar clock included.
+defaults write NSGlobalDomain AppleICUForce24HourTime -bool true
+defaults write com.apple.menuextra.clock ShowAMPM -bool false
+
+# Metric units, Celsius, and weeks that start on Monday.
+defaults write NSGlobalDomain AppleMeasurementUnits -string "Centimeters"
+defaults write NSGlobalDomain AppleMetricUnits -bool true
+defaults write NSGlobalDomain AppleTemperatureUnit -string "Celsius"
+defaults write NSGlobalDomain AppleFirstWeekday -dict gregorian 2
+
+# ─── Touch ID for sudo ───────────────────────────────────────────────────────
+# Goes in sudo_local, which macOS includes from /etc/pam.d/sudo and leaves
+# alone on updates (edits to /etc/pam.d/sudo itself get reverted).
+# pam_reattach reconnects to the login session first. Rex and tmux keep their
+# server running apart from that session, and without it Touch ID silently
+# falls back to the password inside them. ignore_ssh: over SSH there is no
+# finger to ask, so go straight to the password.
+reattach="$(brew --prefix)/lib/pam/pam_reattach.so"
+[[ -f "$reattach" ]] || { echo "error: $reattach missing; run 'just brew' first" >&2; exit 1; }
+sudo tee /etc/pam.d/sudo_local >/dev/null <<EOF
+# Managed by ~/dotfiles/setup/macos.sh
+auth       optional       ${reattach} ignore_ssh
+auth       sufficient     pam_tid.so
+EOF
+
 # ─── Finder ──────────────────────────────────────────────────────────────────
 
 # Always show file extensions. Hidden extensions make ".pdf.app" style
@@ -56,11 +96,21 @@ defaults write NSGlobalDomain InitialKeyRepeat -int 15
 # Without this, holding `j` in Neovim shows a diacritic menu rather than moving.
 defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
 
+# Free ⌘Space for Raycast: turn off Spotlight's shortcut (symbolic hotkey 64).
+# Spotlight itself stays, still reachable from the menu bar. activateSettings
+# applies it without a logout.
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 \
+  "<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1048576</integer></array><key>type</key><string>standard</string></dict></dict>"
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+
 # ─── Screenshots ─────────────────────────────────────────────────────────────
 
-# Keep screenshots out of the Desktop.
-mkdir -p "${HOME}/Screenshots"
-defaults write com.apple.screencapture location -string "${HOME}/Screenshots"
+# Screenshots go to the Desktop, Apple's default. The Desktop is the inbox:
+# it syncs through iCloud, so a screenshot is on every device, and anything
+# worth keeping gets filed into Documents. A custom ~/Screenshots folder was
+# outside iCloud and quietly became a second, unsynced pile. Deleting the key
+# (rather than writing ~/Desktop) also undoes an override from an older run.
+defaults delete com.apple.screencapture location 2>/dev/null || true
 
 # Drop the window drop-shadow, which otherwise adds transparent padding.
 defaults write com.apple.screencapture disable-shadow -bool true
@@ -69,6 +119,18 @@ defaults write com.apple.screencapture disable-shadow -bool true
 
 # Remove the delay before an auto-hidden Dock appears.
 defaults write com.apple.dock autohide-delay -float 0
+
+# ─── Rectangle ───────────────────────────────────────────────────────────────
+
+# Quarter-width columns for a wide monitor: ⌃⌥1 … ⌃⌥4, left to right. The
+# "Recommended" shortcut set leaves fourths unbound. Key codes 18–21 are the
+# 1–4 keys; 786432 is Control + Option. Rectangle reads these at launch.
+mods=$((262144 + 524288))
+key=18
+for cmd in firstFourth secondFourth thirdFourth lastFourth; do
+  defaults write com.knollsoft.Rectangle "$cmd" -dict keyCode -int "$key" modifierFlags -int "$mods"
+  key=$((key + 1))
+done
 
 # ─── Application lifecycle ───────────────────────────────────────────────────
 

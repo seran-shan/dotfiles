@@ -58,16 +58,15 @@
 # The old `git-https-to-ssh` function is likewise not carried over.
 
 # ─── Commit signing (SSH) ────────────────────────────────────────────────────
-# SSH signing rather than GPG: your existing ~/.ssh/id_ed25519 is reused, so
-# there is no new key to generate, back up, or rotate. Requires git >= 2.34.
+# SSH signing rather than GPG, with the same Secure Enclave key that
+# authenticates to GitHub (setup/ssh-key.sh). The private key never leaves the
+# chip, and every signature needs Touch ID, so nothing running as you can sign
+# a commit without your finger. There is no key to back up or rotate: each Mac
+# makes its own with `just ssh-key`, which also registers it on GitHub as a
+# signing key and adds it to allowed_signers.
 #
-# One-time setup, since the key path is machine-specific it lives in
-# ~/.gitconfig.local:
-#   git config --file ~/.gitconfig.local user.signingkey ~/.ssh/id_ed25519.pub
-#   echo "$(git config user.email) namespaces=\"git\" $(cat ~/.ssh/id_ed25519.pub)" \
-#     >> ~/.config/git/allowed_signers
-# Then upload the same public key to GitHub as a SIGNING key (separate from
-# the authentication key entry) to get the Verified badge.
+# signingkey and gpgsign live in ~/.gitconfig.local, since the key path is
+# per machine (see setup/gitconfig.local.example).
 [gpg]
 	format = ssh
 

@@ -1,6 +1,6 @@
 # dotfiles
 
-macOS development environment, managed with [GNU Stow](https://www.gnu.org/software/stow/) and [`just`](https://github.com/casey/just). Zsh, Neovim (LazyVim), Ghostty, tmux, Homebrew, and the config for the AI coding agents I use.
+macOS development environment, managed with [GNU Stow](https://www.gnu.org/software/stow/) and [`just`](https://github.com/casey/just). Zsh with Starship, the Rex terminal, Neovim (LazyVim), Grok Build, Homebrew, Apple's `container`, and the config for the AI coding agents I use.
 
 ```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/seran-shan/dotfiles/main/install.sh)"
@@ -18,24 +18,28 @@ One directory per tool at the root, the same layout as [holman/dotfiles](https:/
 
 ```
 dotfiles
-├── zsh/          .zshrc + .config/zsh/conf.d/ (8 numbered modules)
+├── zsh/          .zshrc + .config/zsh/conf.d/ (numbered modules, incl. the iCloud guard)
 ├── git/          .gitconfig, global ignore
 ├── ssh/          .ssh/config (config ONLY, never keys)
-├── ghostty/      terminal
-├── tmux/
+├── rex/          primary terminal and multiplexer (init.lua)
+├── starship/     prompt
+├── tmux/         for remote hosts only
 ├── nvim/         LazyVim, with lazy-lock.json pinned
 ├── opencode/
 ├── agents/       AGENTS.md, one file read by Claude Code, Codex and OpenCode
 ├── agent-browser/  shim so agent-browser runs signed Chrome (passkeys, Touch ID)
 ├── claude/       settings.json
 ├── codex/        config.toml (portable preferences only)
-├── cursor/       settings + keybindings
-├── vscode/       settings + keybindings
+├── grok-build/   settings + keybindings (formerly Cursor)
 │
 ├── setup/        run, never deployed
 │   ├── macos.sh              system preferences        just macos
-│   ├── packages/             npm · pnpm · go · uv · cursor extensions
+│   ├── dock.sh               Dock layout               just dock
+│   ├── ssh-key.sh            Secure Enclave SSH key    just ssh-key
+│   ├── packages/             npm · pnpm · go · uv · Grok Build extensions
+│   ├── repos.local.example   repos to clone            just repos
 │   ├── gitconfig.local.example
+│   ├── ssh-config.local.example
 │   └── zshrc.local.example
 │
 ├── Brewfile      every formula and cask    just brew
@@ -52,8 +56,8 @@ The justfile lists which mechanism each tool uses. Directory location does not d
 
 |  | Tools | For | Why |
 | --- | --- | --- | --- |
-| **Symlink** `just link` | zsh git ssh ghostty tmux nvim opencode agents agent-browser | Config the tool only reads | Editing the file in `~` edits the repo. Nothing to sync. |
-| **Copy** `just sync` · `just editors` | claude codex cursor vscode | Config the tool rewrites at runtime | These write project-trust records, cache paths and UI state back into their own config files. Symlinked, that machine state would land in the git worktree. |
+| **Symlink** `just link` | zsh git ssh rex starship tmux nvim opencode agents agent-browser | Config the tool only reads | Editing the file in `~` edits the repo. Nothing to sync. |
+| **Copy** `just sync` · `just editors` | claude codex grok-build | Config the tool rewrites at runtime | These write project-trust records, cache paths and UI state back into their own config files. Symlinked, that machine state would land in the git worktree. |
 
 The live `~/.codex/config.toml` is around 80% generated content. Only the portable preferences are committed.
 
@@ -77,15 +81,24 @@ It then prints the remaining steps. They are manual because they are slow or cha
 
 ```bash
 just tools      # npm / pnpm / go / uv globals
-just editors    # VS Code and Cursor settings
+just editors    # Grok Build settings (open the app once first)
 just video-calls      # Zoom, Teams, Meet and more in Calendar's Add Video Call menu
+just port-menu  # Port Menu from its signed GitHub release (no Homebrew cask)
 just nvim       # LazyVim plugins, headless
-just hooks      # pre-commit: gitleaks, shellcheck, prettier, private-key detection
+just hooks      # prek: betterleaks, shellcheck, prettier, private-key detection
+just ssh-key    # Secure Enclave SSH key, Touch ID per use, uploaded to GitHub
+just repos      # clone setup/repos.local.txt into ~/Developer
+just dock       # Dock layout; read setup/dock.sh first
 just macos      # system preferences; read setup/macos.sh first
 just doctor     # verify everything resolved
 ```
 
-Finally, edit `~/.gitconfig.local`: git cannot commit until `name` and `email` are set.
+Then the steps no script can do:
+
+- Edit `~/.gitconfig.local`: git cannot commit until `name` and `email` are set. Once `just ssh-key` has run, uncomment the signing lines.
+- Start Apple's container runtime: `brew services start container`, then once `container system kernel set --recommended`.
+- `just terminfo` so Rex's terminal type works locally and over SSH.
+- Sign in to Tailscale and Grok Build, and turn on Grok Build's Privacy Mode.
 
 ### Existing machine
 
@@ -93,7 +106,7 @@ Finally, edit `~/.gitconfig.local`: git cannot commit until `name` and `email` a
 git clone https://github.com/seran-shan/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 just check      # dry run: shows exactly what would be linked, changes nothing
-just link       # symlink zsh, git, ssh, ghostty, tmux, nvim, opencode, agents
+just link       # symlink every STOW_PKGS tool
 just sync       # copy claude and codex
 just doctor
 ```
@@ -112,14 +125,18 @@ If `just check` reports conflicts, move the existing file aside (`mv ~/.zshrc ~/
 | `just doctor` | Symlinks resolve into the repo, configs parse, tools present |
 | `just brew` / `brew-check` / `brew-prune` | Install, diff, or remove-what's-not-listed |
 | `just tools` / `tools-check` | Same for language-manager globals |
-| `just macos` | Apply `setup/macos.sh`. Never runs on its own. |
-| `just scan` | gitleaks over the whole history |
+| `just repos` | Clone `setup/repos.local.txt` into `~/Developer/<owner>/<repo>`; skips existing |
+| `just ssh-key` | Create this Mac's Secure Enclave SSH key and register it on GitHub |
+| `just dock` / `just macos` | Apply `setup/dock.sh` / `setup/macos.sh`. Never run on their own. |
+| `just scan` | betterleaks over the whole history |
 
 ## Local customizations
 
 Anything machine-specific or private lives in gitignored files that the committed config reads at runtime. Templates for each are in `setup/`.
 
-**`~/.gitconfig.local`**: identity, and the opt-in for SSH commit signing. Pulled in by `[include]` from `.gitconfig`. Signing is off by default: with `gpgsign = true` and no `signingkey`, git refuses every commit, and a fresh machine could not commit until someone noticed.
+**`~/.gitconfig.local`**: identity, the opt-in for SSH commit signing, and the work identity. Pulled in by `[include]` from `.gitconfig`. Signing is off by default: with `gpgsign = true` and no `signingkey`, git refuses every commit, and a fresh machine could not commit until someone noticed. An `[includeIf "gitdir:~/Developer/<work-org>/"]` there switches to the work email (kept in `~/.gitconfig.work`) for every repo under that folder.
+
+**`setup/repos.local.txt`**: the repositories `just repos` clones. Gitignored, because the names of private and work repositories should not be public.
 
 **`~/.zshrc.local`**: sourced last by `.zshrc`, so it wins over every `conf.d` module. Client paths, work aliases, one-off `PATH` entries, and any raw API key a script needs.
 
@@ -136,7 +153,7 @@ Edits to any symlinked tool are live immediately; the files in `~` are the repo 
 ```bash
 just brew-check       # what's installed that the Brewfile doesn't know about
 just tools-check      # same for npm globals
-just editors-ext-dump # re-capture Cursor extensions into the manifest
+just editors-ext-dump # re-capture Grok Build extensions into the manifest
 just relink           # after adding or renaming files inside a stow package
 ```
 
@@ -157,7 +174,21 @@ Copied files (`~/.claude/settings.json`, editor settings) and Homebrew packages 
 This repo is public and contains no secrets. Two layers keep it that way:
 
 1. **`.gitignore` allowlist** for SSH: `ssh/.ssh/*` is denied and only `config` re-admitted. A newly generated key, public or private, cannot be committed by default. `*.pem` and `*.key` are blocked everywhere, as are the `.local` override files.
-2. **gitleaks** as a pre-commit hook, plus `detect-private-key`. `just hooks` installs them; `just scan` audits the full history.
+2. **betterleaks** as a git hook (run by prek), plus `detect-private-key`. `just hooks` installs them; `just scan` audits the full history.
+
+## Where code lives
+
+Code lives in `~/Developer/<owner>/<repo>`, never in Desktop or Documents. Those two sync through iCloud, and iCloud Drive syncs file by file with no notion of a repository:
+
+- thousands of small files in `node_modules`, `.venv` or `.git` jam the upload queue for everything else, so ordinary documents stop opening or downloading;
+- conflict handling renames files inside `.git` (`HEAD 2`, `index 2`) and corrupts the repository;
+- turning "Desktop & Documents" off later removes the local copies, repositories included.
+
+`~/Developer` is Apple's own folder for code (Finder gives it a hammer icon) and iCloud never syncs it. Its backup is the git remote, so push branches often; uncommitted work there exists on one disk only, which Time Machine covers if you want it to. Renaming folders to `*.nosync` is not a supported iCloud feature and is not used.
+
+Two guards keep it that way. The `60-icloud-guard.zsh` module warns when `git clone`, `git init`, `npm/pnpm/bun install` and similar run inside an iCloud folder, and `just doctor` fails if any code project turns up in Desktop, Documents or iCloud Drive.
+
+**This repository is not in iCloud either.** It lives at `~/dotfiles`, with GitHub as its sync. Symlinking configs out of iCloud Drive breaks on recent macOS, and Mackup's link mode, the best-known tool for that, now warns it corrupts app preferences on Sonoma and later. The relationship is one way: the dotfiles create `~/Developer` and guard the layout, and iCloud never holds them.
 
 ## Design decisions
 
@@ -175,7 +206,13 @@ This repo is public and contains no secrets. Two layers keep it that way:
 
 **`AGENTS.md` has one source.** [`agents/.agents/AGENTS.md`](agents/.agents/AGENTS.md) is canonical. Claude Code reaches it with an `@` import, OpenCode with its `instructions` array, Codex with a symlink created by `just link`. There is no generator script and nothing to keep in sync.
 
-**SSH commit signing, not GPG.** The existing `~/.ssh/id_ed25519` is reused, so there is no new key to generate, back up or rotate. Opt-in via `~/.gitconfig.local`.
+**One Secure Enclave SSH key per Mac, for login and signing.** `just ssh-key` creates the key inside the Secure Enclave with `sc_auth`, so the private half can never be copied off the machine, and every use needs Touch ID, including signatures an AI agent might trigger. It is uploaded to GitHub as both an authentication and a signing key. There is nothing to back up: a new Mac makes its own key. Commit signing is opt-in via `~/.gitconfig.local`.
+
+**Post-quantum SSH key exchange first.** `KexAlgorithms ^mlkem768x25519-sha256,sntrup761x25519-sha512` moves the hybrid post-quantum algorithms to the front without removing the classical ones, so old servers still connect.
+
+**Apple `container` instead of Docker Desktop.** Native, free, one lightweight VM per container. Tools that need the Docker API go through `socktainer` or, for Compose and Supabase, `colima`, picked with `docker context use`. `docker` is never aliased to `container`; their flags differ.
+
+**prek and betterleaks.** prek runs the same `.pre-commit-config.yaml` as pre-commit, as one binary with no Python. betterleaks is from the gitleaks maintainers, who moved there after declaring gitleaks feature-complete.
 
 **No `insteadOf` rewrite to SSH for GitHub.** `gh auth login` stores an OAuth token in the keychain and sets git operations to HTTPS. Rewriting URLs to SSH would fight that setup and break on networks that block port 22.
 
