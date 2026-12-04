@@ -123,6 +123,25 @@ video-calls:
     git -C "$source_dir" checkout --quiet --detach FETCH_HEAD
     just --justfile "$source_dir/justfile" --working-directory "$source_dir" install
 
+# Port Menu has no Homebrew cask, so this takes the signed DMG from its GitHub
+# releases; after that it updates itself (Sparkle).
+#
+# Install Port Menu: running dev servers by port, in the menu bar.
+port-menu:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    target="/Applications/Port Menu.app"
+    [[ -d "$target" ]] && { echo "Port Menu is already installed; it updates itself."; exit 0; }
+    tmp="$(mktemp -d)"
+    trap 'hdiutil detach -quiet "$tmp/mnt" 2>/dev/null || true; rm -rf "$tmp"' EXIT
+    gh release download -R wieandteduard/port-menu --pattern '*.dmg' --dir "$tmp"
+    dmgs=("$tmp"/*.dmg)
+    hdiutil attach -quiet -nobrowse -readonly -mountpoint "$tmp/mnt" "${dmgs[0]}"
+    # Gatekeeper's own check: refuses anything not signed by a Developer ID and notarized by Apple.
+    spctl --assess --type execute "$tmp/mnt/Port Menu.app"
+    ditto "$tmp/mnt/Port Menu.app" "$target"
+    open "$target"
+
 # ─── Repositories ────────────────────────────────────────────────────────────
 
 # Clone every repo in setup/repos.local.txt into ~/Developer/<owner>/<repo>. Skips existing clones.

@@ -83,6 +83,7 @@ It then prints the remaining steps. They are manual because they are slow or cha
 just tools      # npm / pnpm / go / uv globals
 just editors    # Grok Build settings (open the app once first)
 just video-calls      # Zoom, Teams, Meet and more in Calendar's Add Video Call menu
+just port-menu  # Port Menu from its signed GitHub release (no Homebrew cask)
 just nvim       # LazyVim plugins, headless
 just hooks      # prek: betterleaks, shellcheck, prettier, private-key detection
 just ssh-key    # Secure Enclave SSH key, Touch ID per use, uploaded to GitHub
