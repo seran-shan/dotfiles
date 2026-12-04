@@ -113,6 +113,7 @@ cask "font-jetbrains-mono-nerd-font"
 # ═══ Terminal and editors ════════════════════════════════════════════════════
 cask "rex-app"                # primary terminal and multiplexer; config in rex/.
                               # NOT `brew "rex"`, an unrelated deployment tool
+cask "zed"                    # GUI editor in the Dock: native, fast, own agent panel
 cask "grok-build-app"         # GUI editor, formerly Cursor (renamed after SpaceX bought
                               # it). `cask "cursor"` is only an alias now. Settings: grok-build/.
                               # Turn on Privacy Mode in the account settings: its CLI was
