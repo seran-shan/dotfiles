@@ -48,6 +48,21 @@ defaults write NSGlobalDomain AppleMetricUnits -bool true
 defaults write NSGlobalDomain AppleTemperatureUnit -string "Celsius"
 defaults write NSGlobalDomain AppleFirstWeekday -dict gregorian 2
 
+# ─── Touch ID for sudo ───────────────────────────────────────────────────────
+# Goes in sudo_local, which macOS includes from /etc/pam.d/sudo and leaves
+# alone on updates (edits to /etc/pam.d/sudo itself get reverted).
+# pam_reattach reconnects to the login session first. Rex and tmux keep their
+# server running apart from that session, and without it Touch ID silently
+# falls back to the password inside them. ignore_ssh: over SSH there is no
+# finger to ask, so go straight to the password.
+reattach="$(brew --prefix)/lib/pam/pam_reattach.so"
+[[ -f "$reattach" ]] || { echo "error: $reattach missing; run 'just brew' first" >&2; exit 1; }
+sudo tee /etc/pam.d/sudo_local >/dev/null <<EOF
+# Managed by ~/dotfiles/setup/macos.sh
+auth       optional       ${reattach} ignore_ssh
+auth       sufficient     pam_tid.so
+EOF
+
 # ─── Finder ──────────────────────────────────────────────────────────────────
 
 # Always show file extensions. Hidden extensions make ".pdf.app" style
