@@ -275,7 +275,10 @@ scan:
 
 # Bootstrap Neovim: installs plugins headlessly, then exits.
 nvim:
-    nvim --headless "+Lazy! sync" +qa
+    # `restore`, not `sync`: sync also UPDATES every plugin past lazy-lock.json,
+    # so a fresh machine would drift from the pinned, committed versions.
+    # Update deliberately with :Lazy update, then commit the lock file.
+    nvim --headless "+Lazy! restore" +qa
 
 # ─── Diagnostics ─────────────────────────────────────────────────────────────
 
