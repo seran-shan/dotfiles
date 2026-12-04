@@ -10,6 +10,20 @@ _user_keybindings() {
   bindkey '^p' history-search-backward   # Ctrl-P: previous match for typed prefix
   bindkey '^n' history-search-forward    # Ctrl-N: next match
   bindkey '^[w' kill-region              # Alt-W: cut the selected region
+
+  # fzf and atuin bind their widgets when 50-integrations.zsh sources them,
+  # but zsh-vi-mode initialises at the first prompt and resets the keymap,
+  # silently dropping those bindings (Ctrl-R fell back to bck-i-search).
+  # Re-apply them here. Insert mode only: in vicmd Ctrl-R is redo.
+  (( ${+widgets[fzf-file-widget]} )) && bindkey -M viins '^T' fzf-file-widget
+  (( ${+widgets[fzf-cd-widget]} ))   && bindkey -M viins '^[c' fzf-cd-widget
+  if (( ${+widgets[atuin-search]} )); then
+    bindkey -M viins '^R' atuin-search
+    bindkey -M viins '^[[A' atuin-up-search
+    bindkey -M viins '^[OA' atuin-up-search
+  elif (( ${+widgets[fzf-history-widget]} )); then
+    bindkey -M viins '^R' fzf-history-widget
+  fi
 }
 
 # `${+name}` tests parameter existence; zsh-vi-mode declares this array when

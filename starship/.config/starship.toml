@@ -1,0 +1,22 @@
+# Starship prompt. Docs: https://starship.rs/config/
+# Deliberately close to the defaults: the prompt should answer "where am I,
+# which branch, did that fail" and stay out of the way otherwise.
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = false
+# Module probes (git status in a large repo, runtime versions) must never make
+# the prompt feel slow; past this they are skipped for that prompt.
+command_timeout = 500
+
+[directory]
+truncation_length = 4
+truncate_to_repo = true
+
+[cmd_duration]
+min_time = 2_000   # show how long a command took when it ran 2s or more
+
+[git_status]
+# Counts, not just symbols: "how far ahead/behind" is the useful part.
+ahead = '⇡${count}'
+behind = '⇣${count}'
+diverged = '⇕⇡${ahead_count}⇣${behind_count}'
