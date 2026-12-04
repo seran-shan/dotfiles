@@ -1,22 +1,21 @@
-# Pre-commit hooks. Install once with `just hooks`.
+# Git hooks, run by prek (a drop-in for pre-commit that reads this same file).
+# Install once with `just hooks`.
 #
 # This repository is public, so a leaked key is public the moment it is pushed.
 # These hooks are the last automated gate before that happens.
 
 repos:
   # ─── Secret scanning ───────────────────────────────────────────────────────
-  - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.30.1
+  # betterleaks replaced gitleaks: gitleaks is feature-frozen and its
+  # maintainers now ship betterleaks. Pinned to the release Homebrew ships;
+  # the main branch already uses v2 CLI syntax.
+  - repo: https://github.com/betterleaks/betterleaks
+    rev: v1.10.1
     hooks:
-      # `gitleaks-system` (language: system) runs the Homebrew-installed
-      # binary. The plain `gitleaks` hook is language: golang, which makes
-      # pre-commit compile gitleaks from source into its own cache, which is slow and
-      # it needs a Go toolchain. gitleaks is already in the Brewfile.
-      - id: gitleaks-system
-        # Upstream omits this on the -system variant only (the golang and
-        # docker variants have it). Without it, `pre-commit run --all-files`
-        # passes every path as an argument and `gitleaks git` accepts one.
-        pass_filenames: false
+      # `-system` runs the Homebrew binary instead of compiling the scanner
+      # from source with a Go toolchain. Upstream already sets
+      # pass_filenames: false on it.
+      - id: betterleaks-system
 
   # ─── General correctness ───────────────────────────────────────────────────
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -31,10 +30,10 @@ repos:
       - id: check-yaml
       - id: check-toml
       - id: check-json
-        # VS Code and Cursor settings are JSONC (comments + trailing commas),
+        # Grok Build (Cursor) settings are JSONC (comments + trailing commas),
         # which this strict JSON parser rejects. They are validated by
         # `just doctor` instead.
-        exclude: ^(cursor|vscode)/
+        exclude: ^grok-build/
       # Blocks committing an actual private key, independently of gitleaks
       # and of the .gitignore allowlist. Three overlapping defences.
       - id: detect-private-key
