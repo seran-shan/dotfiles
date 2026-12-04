@@ -31,10 +31,13 @@ else
   sc_auth create-ctk-identity -l "$LABEL" -k p-256-ne -t bio
 
   echo "2/4  Writing the ssh key stub"
+  # ssh-keygen asks every FIDO-style provider for a PIN. The Secure Enclave has
+  # none (Touch ID is the check), so the answer is empty, piped in rather than
+  # typed: a keypress in the wrong terminal tab left the prompt waiting forever.
   tmp="$(mktemp -d)"
   trap 'rm -rf "$tmp"' EXIT
   # -K downloads resident keys from the provider into the current directory.
-  (cd "$tmp" && ssh-keygen -w "$PROVIDER" -K -N "")
+  (cd "$tmp" && printf '\n' | ssh-keygen -w "$PROVIDER" -K -N "")
   # The temp dir is fresh, so the provider's resident key is the only one.
   pubs=("$tmp"/*.pub)
   pub="${pubs[0]}"
@@ -43,7 +46,8 @@ else
 fi
 
 echo "3/4  Trusting it for local signature checks (${SIGNERS})"
-email="$(git config --global --get user.email || true)"
+# --includes: identity lives in ~/.gitconfig.local, which --global alone ignores.
+email="$(git config --global --includes --get user.email || true)"
 [[ -n "$email" ]] || { echo "error: set user.email in ~/.gitconfig.local first" >&2; exit 1; }
 # The work email (~/.gitconfig.work, applied by folder) signs with the same
 # key, so trust it too. allowed_signers takes a comma-separated principal list.
@@ -58,10 +62,16 @@ grep -vF "$keybody" "$SIGNERS" > "${SIGNERS}.tmp" || true
 printf '%s namespaces="git" %s\n' "$principals" "$(cut -d' ' -f1,2 "${KEY}.pub")" >> "${SIGNERS}.tmp"
 mv "${SIGNERS}.tmp" "$SIGNERS"
 
-echo "4/4  Uploading to GitHub as an authentication key and a signing key"
+echo "4/4  Uploading to GitHub as an authentication key and a signing key, and pinning its host keys"
 gh auth refresh -h github.com -s admin:public_key,admin:ssh_signing_key
 gh ssh-key add "${KEY}.pub" --type authentication --title "$LABEL"
 gh ssh-key add "${KEY}.pub" --type signing --title "$LABEL"
+
+# GitHub's host keys, from its authenticated API rather than trust-on-first-use:
+# the first `ssh git@github.com` then has nothing to ask and nothing to spoof.
+known="${HOME}/.ssh/known_hosts"
+touch "$known" && chmod 600 "$known"
+grep -q '^github\.com ' "$known" || gh api meta --jq '.ssh_keys[]' | sed 's/^/github.com /' >> "$known"
 
 cat <<EOF
 
