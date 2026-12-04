@@ -1,0 +1,17 @@
+# Template for setup/repos.local.txt, the repositories `just repos` clones.
+#
+#   cp setup/repos.local.example setup/repos.local.txt
+#
+# The real list is gitignored: this repository is public, and the names of
+# private and work repositories (clients, deals, internal systems) are not.
+#
+# One `owner/repo` per line. Each is cloned with `gh repo clone` into
+# ~/Developer/<owner>/<repo>, Apple's folder for code, which iCloud never syncs.
+# Repositories already on disk are skipped, so re-running only adds new lines.
+# A git identity per owner (work email under ~/Developer/<work-org>/) is set in
+# ~/.gitconfig.local; see setup/gitconfig.local.example.
+
+# This repository is NOT listed: it lives at ~/dotfiles, where install.sh puts it.
+
+seran-shan/fiken-cli
+# your-org/your-repo

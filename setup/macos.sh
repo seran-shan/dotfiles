@@ -58,9 +58,12 @@ defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
 
 # ─── Screenshots ─────────────────────────────────────────────────────────────
 
-# Keep screenshots out of the Desktop.
-mkdir -p "${HOME}/Screenshots"
-defaults write com.apple.screencapture location -string "${HOME}/Screenshots"
+# Screenshots go to the Desktop, Apple's default. The Desktop is the inbox:
+# it syncs through iCloud, so a screenshot is on every device, and anything
+# worth keeping gets filed into Documents. A custom ~/Screenshots folder was
+# outside iCloud and quietly became a second, unsynced pile. Deleting the key
+# (rather than writing ~/Desktop) also undoes an override from an older run.
+defaults delete com.apple.screencapture location 2>/dev/null || true
 
 # Drop the window drop-shadow, which otherwise adds transparent padding.
 defaults write com.apple.screencapture disable-shadow -bool true

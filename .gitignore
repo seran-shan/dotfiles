@@ -35,7 +35,10 @@ ssh/.ssh/config.d/*
 # Committed counterparts live beside these as *.example files.
 .zshrc.local
 .gitconfig.local
+.gitconfig.work
 *.local.zsh
+# Private and work repository names for `just repos` (template: repos.local.example).
+setup/repos.local.txt
 # (the *.example templates for these live in setup/ and ARE committed)
 .envrc
 
@@ -81,3 +84,10 @@ nvim/.config/nvim/spell/
 
 # ─── Local planning artifacts ────────────────────────────────────────────────
 .omo/
+
+# ─── Rex runtime state ───────────────────────────────────────────────────────
+# Only init.lua (and any sibling *.lua) is configuration. `rex terminfo setup`
+# writes these next to it; with --no-folding ~/.config/rex is a real directory,
+# so they land there, but block them here too in case of a manual copy.
+rex/.config/rex/ssh_config
+rex/.config/rex/terminfo-hosts
