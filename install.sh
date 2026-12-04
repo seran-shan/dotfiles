@@ -150,6 +150,7 @@ Remaining steps, each run by hand:
   just tools      install npm / pnpm / go / uv global packages
   just editors    copy Grok Build settings into place (open the app once first)
   just video-calls      add Zoom, Teams, Meet and more to Calendar's video call menu
+  just port-menu  Port Menu from its signed GitHub release (no Homebrew cask)
   just nvim       bootstrap Neovim plugins
   just hooks      install the git hooks (prek: betterleaks, shellcheck, prettier)
   just ssh-key    Secure Enclave SSH key (Touch ID per use), registered on GitHub

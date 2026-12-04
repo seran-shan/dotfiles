@@ -145,6 +145,7 @@ cask "tailscale-app"          # standalone app (bundles the `tailscale` CLI). Si
 cask "google-chrome"        # NOT the daily browser (Safari is). Kept for agent-browser,
                               # which drives signed Chrome so passkeys and Touch ID work
 cask "iina"                   # video player, native macOS UI
+# Port Menu (dev servers by port, in the menu bar) has no cask: `just port-menu`
 
 # ═══ Cloud CLIs distributed as casks ═════════════════════════════════════════
 cask "gcloud-cli"
