@@ -15,7 +15,7 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
 DOTFILES := justfile_directory()
-STOW_PKGS := "zsh git ssh rex starship ghostty tmux nvim opencode agents agent-browser"
+STOW_PKGS := "zsh git ssh rex starship tmux nvim opencode agents agent-browser"
 COPY_PKGS := "claude codex grok-build"
 
 # .stowrc holds the same flags so a bare `stow zsh` from this directory behaves
@@ -289,7 +289,7 @@ doctor:
     # whole directory (e.g. ~/.config/nvim) when the target does not exist yet.
     # The file underneath is then a real file reached THROUGH a directory
     # symlink. What actually matters is where the path physically resolves.
-    for f in .zshrc .gitconfig .ssh/config .tmux.conf .config/ghostty/config .config/rex/init.lua \
+    for f in .zshrc .gitconfig .ssh/config .tmux.conf .config/rex/init.lua \
              .config/starship.toml \
              .config/nvim/init.lua .config/opencode/opencode.json .agents/AGENTS.md \
              .claude/CLAUDE.md .codex/AGENTS.md .agent-browser/chrome-launchservices.sh; do

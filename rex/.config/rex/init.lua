@@ -10,7 +10,7 @@
 -- ~/Library/Preferences/com.superlogical.rex.plist alongside window state, so
 -- that plist is deliberately not in this repo. Current choices: see README.
 
--- Same muscle memory as the Ghostty fallback config (ghostty/).
+-- Pane splits on the same keys as iTerm2 and Ghostty.
 rex.bind("cmd+d", "pane.split", { direction = "right" })
 rex.bind("cmd+shift+d", "pane.split", { direction = "down" })
 rex.bind("cmd+shift+enter", "pane.zoom")

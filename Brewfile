@@ -113,7 +113,6 @@ cask "font-jetbrains-mono-nerd-font"
 # ═══ Terminal and editors ════════════════════════════════════════════════════
 cask "rex-app"                # primary terminal and multiplexer; config in rex/.
                               # NOT `brew "rex"`, an unrelated deployment tool
-cask "ghostty"                # fallback terminal while Rex is a young 1.x
 cask "grok-build-app"         # GUI editor, formerly Cursor (renamed after SpaceX bought
                               # it). `cask "cursor"` is only an alias now. Settings: grok-build/.
                               # Turn on Privacy Mode in the account settings: its CLI was
@@ -125,7 +124,6 @@ cask "claude-code"
 cask "chatgpt"
 cask "codexbar"               # menu-bar usage limits for the coding agents
 cask "opencode-desktop"
-cask "wispr-flow"             # voice dictation
 
 # ═══ Work ════════════════════════════════════════════════════════════════════
 cask "microsoft-outlook"
@@ -170,11 +168,13 @@ cask "vercel"                 # likewise; `brew "vercel"` no longer resolves
 # sl              ASCII train joke package
 # sshpass         password-based SSH; discouraged, and keys are in use
 # msodbcsql18     MS SQL ODBC driver, no longer needed
-# openai-whisper  heavy (pulls PyTorch); wispr-flow covers dictation
+# openai-whisper  heavy (pulls PyTorch); macOS dictation (Fn Fn) covers it
 # volta           Homebrew node is the single Node source
 # mactex          ~6 GB LaTeX distribution
 # libreoffice     large office suite
 # warp            Rex is primary; Warp keeps config in its own app state
+# ghostty         no second terminal: Terminal.app is the fallback if Rex breaks
+# wispr-flow      macOS dictation (press Fn twice) covers voice input
 #
 # air / benchstat / jscan stay as `go install` (setup/packages/go.txt). brew's
 # `air` is version 0.11.0 while the Go live-reload tool is v1.x: different

@@ -23,7 +23,6 @@ dotfiles
 ├── ssh/          .ssh/config (config ONLY, never keys)
 ├── rex/          primary terminal and multiplexer (init.lua)
 ├── starship/     prompt
-├── ghostty/      fallback terminal
 ├── tmux/         for remote hosts only
 ├── nvim/         LazyVim, with lazy-lock.json pinned
 ├── opencode/
@@ -57,7 +56,7 @@ The justfile lists which mechanism each tool uses. Directory location does not d
 
 |  | Tools | For | Why |
 | --- | --- | --- | --- |
-| **Symlink** `just link` | zsh git ssh rex starship ghostty tmux nvim opencode agents agent-browser | Config the tool only reads | Editing the file in `~` edits the repo. Nothing to sync. |
+| **Symlink** `just link` | zsh git ssh rex starship tmux nvim opencode agents agent-browser | Config the tool only reads | Editing the file in `~` edits the repo. Nothing to sync. |
 | **Copy** `just sync` · `just editors` | claude codex grok-build | Config the tool rewrites at runtime | These write project-trust records, cache paths and UI state back into their own config files. Symlinked, that machine state would land in the git worktree. |
 
 The live `~/.codex/config.toml` is around 80% generated content. Only the portable preferences are committed.
