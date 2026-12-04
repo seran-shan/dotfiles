@@ -232,11 +232,18 @@ editors-ext:
     #!/usr/bin/env bash
     set -euo pipefail
     command -v cursor >/dev/null 2>&1 || { echo "cursor CLI not on PATH (Grok Build > Install shell command)"; exit 1; }
+    # One unavailable extension must not stop the rest: Grok Build installs
+    # from Open VSX, where some Microsoft extensions are never published.
+    failed=()
     while IFS= read -r ext; do
         [[ -z "$ext" || "$ext" == \#* ]] && continue
         echo "── $ext"
-        cursor --install-extension "$ext" --force
+        cursor --install-extension "$ext" --force || failed+=("$ext")
     done < "{{DOTFILES}}/setup/packages/grok-build-extensions.txt"
+    if (( ${#failed[@]} )); then
+        printf 'Not installed: %s\n' "${failed[@]}"
+        exit 1
+    fi
 
 # Re-capture the installed extensions into the manifest.
 editors-ext-dump:
