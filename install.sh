@@ -154,6 +154,7 @@ Remaining steps, each run by hand:
   just hooks      install the git hooks (prek: betterleaks, shellcheck, prettier)
   just ssh-key    Secure Enclave SSH key (Touch ID per use), registered on GitHub
   just repos      clone setup/repos.local.txt into ~/Developer/<owner>/<repo>
+  just terminfo   Rex's terminfo entry and ssh guard
   just dock       rebuild the Dock (review setup/dock.sh first)
   just macos      apply system preferences (review setup/macos.sh first)
   just doctor     verify everything resolved correctly

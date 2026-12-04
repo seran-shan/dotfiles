@@ -257,6 +257,18 @@ editors-ext-dump:
 ssh-key:
     bash "{{DOTFILES}}/setup/ssh-key.sh"
 
+# Install Rex's terminfo entry and its ssh guard (once per Mac).
+terminfo:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # ~/.ssh/config already Includes the guard (see the comment there), but
+    # Rex only writes the guard once ssh is seen reading it, and ssh skips a
+    # missing Include silently. An empty file breaks that chicken-and-egg.
+    mkdir -p "$HOME/.config/rex"
+    touch "$HOME/.config/rex/ssh_config"
+    rex terminfo setup
+    rex terminfo status | tail -1
+
 # Rebuild the Dock from setup/dock.sh. Never runs on its own.
 dock:
     bash "{{DOTFILES}}/setup/dock.sh"
