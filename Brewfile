@@ -18,6 +18,7 @@ brew "betterleaks"            # secret scanner. Replaces gitleaks, whose README
                               # now says "feature complete, security patches only";
                               # the same maintainers moved to betterleaks
 brew "dockutil"               # Dock layout, applied by `just dock`
+brew "pam-reattach"           # Touch ID for sudo inside Rex and tmux; wired up by `just macos`
 
 # ═══ Shell ═══════════════════════════════════════════════════════════════════
 brew "starship"               # prompt (there was none). Not powerlevel10k: its
