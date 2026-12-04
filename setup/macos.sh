@@ -120,6 +120,18 @@ defaults write com.apple.screencapture disable-shadow -bool true
 # Remove the delay before an auto-hidden Dock appears.
 defaults write com.apple.dock autohide-delay -float 0
 
+# ─── Rectangle ───────────────────────────────────────────────────────────────
+
+# Quarter-width columns for a wide monitor: ⌃⌥1 … ⌃⌥4, left to right. The
+# "Recommended" shortcut set leaves fourths unbound. Key codes 18–21 are the
+# 1–4 keys; 786432 is Control + Option. Rectangle reads these at launch.
+mods=$((262144 + 524288))
+key=18
+for cmd in firstFourth secondFourth thirdFourth lastFourth; do
+  defaults write com.knollsoft.Rectangle "$cmd" -dict keyCode -int "$key" modifierFlags -int "$mods"
+  key=$((key + 1))
+done
+
 # ─── Application lifecycle ───────────────────────────────────────────────────
 
 # Stop macOS silently quitting apps it decides are idle.
