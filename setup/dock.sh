@@ -28,7 +28,7 @@ apps=(
   "/Applications/Microsoft Teams.app"
   "/Applications/Granola.app"
   "/Applications/Claude.app"
-  "/Applications/Grok Build.app"
+  "/Applications/Zed.app"
   # Last, as macOS ships it
   "/System/Applications/System Settings.app"
 )
