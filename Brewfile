@@ -138,14 +138,17 @@ cask "slack"
 cask "granola"                # meeting notes
 
 # ═══ System and utilities ════════════════════════════════════════════════════
-cask "raycast"                # free tier: snippets, extensions, window snapping. Spotlight
-                              # in macOS 26/27 still has no snippets or tiling. Skip Raycast AI
+cask "raycast"                # free tier: snippets, extensions. Spotlight in macOS 26/27
+                              # still has no snippets. Skip Raycast AI
+cask "rectangle"              # window snapping with ready-made shortcuts; Raycast's
+                              # window commands ship with no hotkeys bound
 cask "tailscale-app"          # standalone app (bundles the `tailscale` CLI). Sign-in
                               # is per machine; tailnet hosts go in ~/.ssh/config.local.
                               # Tailscale Funnel also replaces ngrok for public URLs
 cask "google-chrome"        # NOT the daily browser (Safari is). Kept for agent-browser,
                               # which drives signed Chrome so passkeys and Touch ID work
 cask "iina"                   # video player, native macOS UI
+cask "spotify"
 # Port Menu (dev servers by port, in the menu bar) has no cask: `just port-menu`
 
 # ═══ Cloud CLIs distributed as casks ═════════════════════════════════════════
@@ -160,7 +163,6 @@ cask "vercel"                 # likewise; `brew "vercel"` no longer resolves
 # pre-commit      superseded by prek (same config file)
 # gitmoji         unmaintained since May 2025, and pulled in node for itself
 # 1password       Apple's Passwords app covers passwords, passkeys and 2FA codes
-# rectangle       Raycast's window management covers the same shortcuts
 # vlc             IINA covers playback with a native UI
 # ngrok           Tailscale Funnel covers public URLs without another account
 # postgresql@15   end of life Nov 2027; @18 instead
