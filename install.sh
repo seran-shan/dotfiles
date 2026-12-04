@@ -148,16 +148,21 @@ cat <<'EOF'
 Remaining steps, each run by hand:
 
   just tools      install npm / pnpm / go / uv global packages
-  just editors    copy VS Code and Cursor settings into place
+  just editors    copy Grok Build settings into place (open the app once first)
   just video-calls      add Zoom, Teams, Meet and more to Calendar's video call menu
   just nvim       bootstrap Neovim plugins
-  just hooks      install the gitleaks pre-commit hook
+  just hooks      install the git hooks (prek: betterleaks, shellcheck, prettier)
+  just ssh-key    Secure Enclave SSH key (Touch ID per use), registered on GitHub
+  just repos      clone setup/repos.local.txt into ~/Developer/<owner>/<repo>
+  just dock       rebuild the Dock (review setup/dock.sh first)
   just macos      apply system preferences (review setup/macos.sh first)
   just doctor     verify everything resolved correctly
 
 Edit ~/.gitconfig.local; git cannot commit until name and email are set.
-It also holds the opt-in for SSH commit signing.
+It also holds the opt-in for SSH commit signing and the work identity.
 Add your servers to ~/.ssh/config.local; they get the Host * defaults.
+
+Code lives in ~/Developer, never in Desktop or Documents (iCloud).
 
 Open a new terminal to pick up the new shell configuration.
 EOF

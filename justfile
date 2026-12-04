@@ -7,7 +7,7 @@
 #   STOW_PKGS  symlinked by `just link`. Each mirrors $HOME inside (zsh/.zshrc,
 #              nvim/.config/nvim/...). Edits in ~ write through to the repo.
 #   COPY_PKGS  copied by `just sync` / `just editors`. These tools REWRITE their
-#              own config at runtime (Claude, Codex, Cursor, VS Code). Symlinked,
+#              own config at runtime (Claude, Codex, Grok Build). Symlinked,
 #              they would write machine state straight into the git worktree.
 #
 # setup/ is neither: scripts and manifests that are run, not deployed.
@@ -15,8 +15,8 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
 DOTFILES := justfile_directory()
-STOW_PKGS := "zsh git ssh ghostty tmux nvim opencode agents agent-browser"
-COPY_PKGS := "claude codex cursor vscode"
+STOW_PKGS := "zsh git ssh rex starship ghostty tmux nvim opencode agents agent-browser"
+COPY_PKGS := "claude codex grok-build"
 
 # .stowrc holds the same flags so a bare `stow zsh` from this directory behaves
 # identically. It cannot hold comments (stow reads it word by word), so:
@@ -55,7 +55,13 @@ link:
     # .stowrc) then links only the files inside them. Without this, a fresh
     # machine would get ~/.ssh as a symlink INTO this public repository.
     install -d -m 700 "$HOME/.ssh"
+    # ControlPath in .ssh/config points here. ssh never creates it, so without
+    # this every connection warned and silently skipped multiplexing.
+    install -d -m 700 "$HOME/.ssh/control"
     install -d -m 755 "$HOME/.config" "$HOME/.claude" "$HOME/.agents" "$HOME/.codex" "$HOME/.agent-browser"
+    # All code lives here, never in Desktop or Documents (iCloud). See the
+    # "Where code lives" section of the README; `just doctor` enforces it.
+    install -d -m 755 "$HOME/Developer"
     for pkg in {{STOW_PKGS}}; do
         # ${pkg} braces are REQUIRED: a bare $pkg immediately followed by a
         # multi-byte character (the ellipsis) makes bash read those bytes as
@@ -117,6 +123,37 @@ video-calls:
     git -C "$source_dir" checkout --quiet --detach FETCH_HEAD
     just --justfile "$source_dir/justfile" --working-directory "$source_dir" install
 
+# ─── Repositories ────────────────────────────────────────────────────────────
+
+# Clone every repo in setup/repos.local.txt into ~/Developer/<owner>/<repo>. Skips existing clones.
+repos:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    list="{{DOTFILES}}/setup/repos.local.txt"
+    [[ -f "$list" ]] || { echo "no $list: cp setup/repos.local.example setup/repos.local.txt, then edit"; exit 1; }
+    gh auth status >/dev/null 2>&1 || { echo "gh is not signed in: gh auth login"; exit 1; }
+    failed=0
+    while IFS= read -r line; do
+        repo="${line%%#*}"; repo="${repo//[[:space:]]/}"
+        [[ -z "$repo" ]] && continue
+        owner="${repo%%/*}"; name="${repo#*/}"
+        # Lowercase the owner so ~/Developer/Acme-Corp and acme-corp can
+        # never both exist; APFS is case-insensitive but case-preserving.
+        owner_dir="$HOME/Developer/$(tr '[:upper:]' '[:lower:]' <<<"$owner")"
+        dest="$owner_dir/$name"
+        if [[ -d "$dest/.git" ]]; then
+            printf '   have    %s\n' "$repo"
+            continue
+        fi
+        mkdir -p "$owner_dir"
+        if gh repo clone "$repo" "$dest" -- --quiet; then
+            printf '   cloned  %s\n' "$repo"
+        else
+            printf '   FAILED  %s\n' "$repo"; failed=1
+        fi
+    done < "$list"
+    exit $failed
+
 # ─── Language-manager globals ────────────────────────────────────────────────
 
 # Install the npm / pnpm / go / uv packages listed in setup/packages/.
@@ -176,54 +213,65 @@ sync:
     echo "NOTE: codex/config.toml holds portable preferences only. Codex"
     echo "      regenerates its project-trust and marketplace state itself."
 
-# Copy editor settings into their macOS application-support paths.
+# Copy Grok Build (formerly Cursor) settings into place. The rename kept
+# Cursor's on-disk layout: settings in ~/Library/Application Support/Cursor/User,
+# extensions in ~/.cursor/extensions, and the `cursor` CLI (a `grok-build` CLI
+# was added beside it). Copied, never symlinked: the app rewrites these files.
 editors:
     #!/usr/bin/env bash
     set -euo pipefail
-    for pair in "vscode:Code" "cursor:Cursor"; do
-        src="{{DOTFILES}}/${pair%%:*}"
-        dst="$HOME/Library/Application Support/${pair##*:}/User"
-        [[ -d "$dst" ]] || { echo "skip ${pair##*:} (not installed)"; continue; }
-        cp "$src/settings.json"    "$dst/settings.json"
-        cp "$src/keybindings.json" "$dst/keybindings.json"
-        echo "Synced ${pair##*:}."
-    done
+    src="{{DOTFILES}}/grok-build"
+    dst="$HOME/Library/Application Support/Cursor/User"
+    [[ -d "$dst" ]] || { echo "skip: $dst missing (open Grok Build once first)"; exit 0; }
+    cp "$src/settings.json"    "$dst/settings.json"
+    cp "$src/keybindings.json" "$dst/keybindings.json"
+    echo "Synced Grok Build settings."
 
-# Install the Cursor extensions listed in setup/packages/cursor-extensions.txt.
+# Install the extensions listed in setup/packages/grok-build-extensions.txt.
 editors-ext:
     #!/usr/bin/env bash
     set -euo pipefail
-    command -v cursor >/dev/null 2>&1 || { echo "cursor CLI not on PATH"; exit 1; }
+    command -v cursor >/dev/null 2>&1 || { echo "cursor CLI not on PATH (Grok Build > Install shell command)"; exit 1; }
     while IFS= read -r ext; do
         [[ -z "$ext" || "$ext" == \#* ]] && continue
         echo "── $ext"
         cursor --install-extension "$ext" --force
-    done < "{{DOTFILES}}/setup/packages/cursor-extensions.txt"
+    done < "{{DOTFILES}}/setup/packages/grok-build-extensions.txt"
 
-# Re-capture the installed Cursor extensions into the manifest.
+# Re-capture the installed extensions into the manifest.
 editors-ext-dump:
     #!/usr/bin/env bash
     set -euo pipefail
-    out="{{DOTFILES}}/setup/packages/cursor-extensions.txt"
+    out="{{DOTFILES}}/setup/packages/grok-build-extensions.txt"
     head -5 "$out" > "$out.tmp"
-    ls -1 "$HOME/.cursor/extensions" | grep -vE '^\.' \
+    # Only extension directories: the folder also holds the editor's own
+    # extensions.json index, which once leaked into the manifest as an "extension".
+    find "$HOME/.cursor/extensions" -mindepth 1 -maxdepth 1 -type d ! -name '.*' -exec basename {} \; \
         | sed -E 's/-[0-9]+\.[0-9]+\.[0-9]+.*$//' | sort -u >> "$out.tmp"
     mv "$out.tmp" "$out"
     echo "Captured $(grep -vcE '^\s*(#|$)' "$out") extensions."
 
 # ─── System ──────────────────────────────────────────────────────────────────
 
+# Create this Mac's Secure Enclave SSH key (Touch ID per use) and register it on GitHub.
+ssh-key:
+    bash "{{DOTFILES}}/setup/ssh-key.sh"
+
+# Rebuild the Dock from setup/dock.sh. Never runs on its own.
+dock:
+    bash "{{DOTFILES}}/setup/dock.sh"
+
 # Apply macOS system preferences. Never runs on its own.
 macos:
     bash "{{DOTFILES}}/setup/macos.sh"
 
-# Install the pre-commit hooks: gitleaks, shellcheck, prettier, private-key detection.
+# Install the git hooks (prek): betterleaks, shellcheck, prettier, private-key detection.
 hooks:
-    pre-commit install --install-hooks
+    prek install
 
 # Scan the whole history for committed secrets.
 scan:
-    gitleaks detect --source="{{DOTFILES}}" --verbose
+    betterleaks git "{{DOTFILES}}" --verbose
 
 # Bootstrap Neovim: installs plugins headlessly, then exits.
 nvim:
@@ -241,7 +289,8 @@ doctor:
     # whole directory (e.g. ~/.config/nvim) when the target does not exist yet.
     # The file underneath is then a real file reached THROUGH a directory
     # symlink. What actually matters is where the path physically resolves.
-    for f in .zshrc .gitconfig .ssh/config .tmux.conf .config/ghostty/config \
+    for f in .zshrc .gitconfig .ssh/config .tmux.conf .config/ghostty/config .config/rex/init.lua \
+             .config/starship.toml \
              .config/nvim/init.lua .config/opencode/opencode.json .agents/AGENTS.md \
              .claude/CLAUDE.md .codex/AGENTS.md .agent-browser/chrome-launchservices.sh; do
         if [[ ! -e "$HOME/$f" ]]; then printf '   missing %s\n' "$f"; fail=1; continue; fi
@@ -279,8 +328,34 @@ doctor:
     zsh -n "$HOME/.zshrc" 2>/dev/null && echo "   ok      .zshrc syntax" || { echo "   FAIL    .zshrc syntax"; fail=1; }
     git config --file "$HOME/.gitconfig" --list >/dev/null 2>&1 && echo "   ok      .gitconfig" || { echo "   FAIL    .gitconfig"; fail=1; }
     ssh -F "$HOME/.ssh/config" -G github.com >/dev/null 2>&1 && echo "   ok      .ssh/config" || { echo "   FAIL    .ssh/config"; fail=1; }
+    echo "── no code inside iCloud (it belongs in ~/Developer)"
+    # Repositories and dependency trees jam iCloud's sync queue and can
+    # corrupt .git (see conf.d/60-icloud-guard.zsh). Spotlight answers the
+    # dependency-tree half in milliseconds without walking cloud-only folders,
+    # but it does not index hidden folders, so .git gets a shallow find.
+    icloud="$HOME/Library/Mobile Documents/com~apple~CloudDocs"
+    hits=""
+    for root in "$HOME/Desktop" "$HOME/Documents" "$icloud"; do
+        [[ -d "$root" ]] || continue
+        for marker in node_modules package.json pyproject.toml go.mod Cargo.toml __pycache__; do
+            hits+="$(mdfind -onlyin "$root" "kMDItemFSName == \"$marker\"" 2>/dev/null)"$'\n'
+        done
+        hits+="$(find "$root" -maxdepth 4 -name .git -prune -print 2>/dev/null)"$'\n'
+    done
+    # Top-level project folders only: one line per project, not per file.
+    projects="$(grep -v '^$' <<<"$hits" | sed -E 's#/(node_modules|__pycache__|\.git)(/.*)?$##; s#/(package\.json|pyproject\.toml|go\.mod|Cargo\.toml)$##' \
+        | sort -u | awk 'NR==1 || index($0, prev"/")!=1 {print; prev=$0}' || true)"
+    if [[ -z "$projects" ]]; then
+        echo "   ok      Desktop, Documents and iCloud Drive hold no code"
+    else
+        n="$(wc -l <<<"$projects" | tr -d ' ')"
+        printf '   FAIL    %s code folder(s) in iCloud; move them to ~/Developer:\n' "$n"
+        head -10 <<<"$projects" | sed "s#^$HOME#~#; s/^/             /"
+        (( n > 10 )) && echo "             … and $((n - 10)) more"
+        fail=1
+    fi
     echo "── required tools"
-    for t in stow just brew git nvim tmux fzf rg fd eza bat; do
+    for t in stow just brew git nvim fzf rg fd eza bat starship zoxide prek betterleaks; do
         command -v "$t" >/dev/null 2>&1 && printf '   ok      %s\n' "$t" || { printf '   MISSING %s\n' "$t"; fail=1; }
     done
     echo
