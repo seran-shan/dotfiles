@@ -13,37 +13,37 @@
 	name = Seran Shanmugathas
 	email = seran@live.no
 
-	# Path to your PUBLIC key. ~/.gitconfig sets gpg.format = ssh, but
-	# does not enable signing; see the [commit] block below.
-	signingkey = ~/.ssh/id_ed25519.pub
+	# The Secure Enclave key `just ssh-key` creates. ~/.gitconfig sets
+	# gpg.format = ssh, but does not enable signing; see [commit] below.
+	# signingkey = ~/.ssh/id_ecdsa_sk_se.pub
 
-# Enable signing ONLY once signingkey above is set and the key is uploaded to
-# GitHub. Turning this on without a signingkey makes git refuse every commit:
+# OFF in the template on purpose. install.sh copies this file onto machines
+# that have no SSH key yet, and signing without a key makes git refuse every
+# commit:
 #   fatal: either user.signingkey or gpg.ssh.defaultKeyCommand needs to be configured
-[commit]
-	gpgsign = true
+# Run `just ssh-key` first (it creates the key, trusts it locally and uploads
+# it to GitHub as both an authentication and a signing key), then uncomment
+# signingkey above and these two blocks. Every commit then asks for Touch ID.
+# [commit]
+# 	gpgsign = true
+#
+# [tag]
+# 	gpgsign = true
 
-[tag]
-	gpgsign = true
-
-# ─── One-time signing setup ──────────────────────────────────────────────────
-# 1. Register your own key so local `git log --show-signature` verifies:
+# ─── Work identity, by folder ────────────────────────────────────────────────
+# Repositories under ~/Developer/<work-org>/ (where `just repos` clones them)
+# commit with the work email; everything else uses the personal one above.
+# Keep this block BELOW [user]: later settings win. The trailing slash matters:
+# it matches every repository underneath, at any depth.
 #
-#      mkdir -p ~/.config/git
-#      printf '%s namespaces="git" %s\n' \
-#        "$(git config user.email)" "$(cat ~/.ssh/id_ed25519.pub)" \
-#        >> ~/.config/git/allowed_signers
+# [includeIf "gitdir:~/Developer/<work-org>/"]
+# 	path = ~/.gitconfig.work
 #
-# 2. Upload the same public key to GitHub a SECOND time, with key type
-#    "Signing Key". An existing Authentication Key does not sign.
-#      https://github.com/settings/keys
+# ~/.gitconfig.work (also gitignored, never committed) holds just:
 #
-# 3. Verify it works:
-#      git commit --allow-empty -m "test: signing"
-#      git log --show-signature -1        # expect "Good \"git\" signature"
-
-# ─── Optional: per-directory work identity ───────────────────────────────────
-# For a separate work email without touching this file, add to ~/.gitconfig:
+#   [user]
+#   	email = you@work.example
 #
-#   [includeIf "gitdir:~/work/"]
-#       path = ~/.gitconfig.work
+# Check from inside a work repository:  git config user.email
+# Run `just ssh-key` AFTER creating it, so the work email is also trusted for
+# local signature checks.
