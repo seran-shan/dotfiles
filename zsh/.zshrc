@@ -21,3 +21,7 @@ unset _zsh_module
 
 # Machine-local overrides, last so they win. Gitignored; see setup/zshrc.local.example.
 [[ -r "${HOME}/.zshrc.local" ]] && source "${HOME}/.zshrc.local"
+
+# Rex injects its shell integration and helper binaries itself; its docs ask
+# configs that reshape PATH to put Rex's directory back in front at the end.
+[[ -n "${REX_BIN_DIR:-}" ]] && path=("$REX_BIN_DIR" $path)
