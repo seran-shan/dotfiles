@@ -23,6 +23,31 @@ echo "Applying macOS defaults…"
 sudo -v
 while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 
+# ─── Date, time and units ────────────────────────────────────────────────────
+# A fresh Mac set up in English starts on US defaults: Pacific time, a 12-hour
+# clock, Fahrenheit and inches. The UI stays in English; everything below is
+# Norwegian region conventions.
+
+# Home time zone, used until location-based switching takes over (below).
+# Override for one run: TIMEZONE=Europe/London just macos
+TIMEZONE="${TIMEZONE:-Europe/Oslo}"
+sudo systemsetup -setusingnetworktime on >/dev/null
+sudo systemsetup -settimezone "$TIMEZONE" >/dev/null
+# Follow the time zone when travelling. Only takes effect while Location
+# Services is on (System Settings > Privacy & Security > Location Services);
+# otherwise the zone above stays.
+sudo defaults write /Library/Preferences/com.apple.timezone.auto Active -bool true
+
+# 24-hour clock everywhere, the menu bar clock included.
+defaults write NSGlobalDomain AppleICUForce24HourTime -bool true
+defaults write com.apple.menuextra.clock ShowAMPM -bool false
+
+# Metric units, Celsius, and weeks that start on Monday.
+defaults write NSGlobalDomain AppleMeasurementUnits -string "Centimeters"
+defaults write NSGlobalDomain AppleMetricUnits -bool true
+defaults write NSGlobalDomain AppleTemperatureUnit -string "Celsius"
+defaults write NSGlobalDomain AppleFirstWeekday -dict gregorian 2
+
 # ─── Finder ──────────────────────────────────────────────────────────────────
 
 # Always show file extensions. Hidden extensions make ".pdf.app" style
