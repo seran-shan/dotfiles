@@ -96,6 +96,13 @@ defaults write NSGlobalDomain InitialKeyRepeat -int 15
 # Without this, holding `j` in Neovim shows a diacritic menu rather than moving.
 defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
 
+# Free ⌘Space for Raycast: turn off Spotlight's shortcut (symbolic hotkey 64).
+# Spotlight itself stays, still reachable from the menu bar. activateSettings
+# applies it without a logout.
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 \
+  "<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1048576</integer></array><key>type</key><string>standard</string></dict></dict>"
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+
 # ─── Screenshots ─────────────────────────────────────────────────────────────
 
 # Screenshots go to the Desktop, Apple's default. The Desktop is the inbox:
