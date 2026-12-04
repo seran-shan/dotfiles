@@ -206,9 +206,4 @@
   "explorer.confirmDragAndDrop": false,
   "git.replaceTagsWhenPull": true,
   "window.autoDetectColorScheme": false,
-  "vs-kubernetes": {
-    "vscode-kubernetes.helm-path-mac": "/Users/seranshanmugathas/.vs-kubernetes/tools/helm/darwin-arm64/helm",
-    "vscode-kubernetes.kubectl-path-mac": "/Users/seranshanmugathas/.vs-kubernetes/tools/kubectl/kubectl",
-    "vscode-kubernetes.minikube-path-mac": "/Users/seranshanmugathas/.vs-kubernetes/tools/minikube/darwin-arm64/minikube"
-  },
 }

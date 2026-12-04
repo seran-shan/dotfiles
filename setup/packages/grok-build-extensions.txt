@@ -1,8 +1,8 @@
-# Cursor extensions. Install with: just editors-ext
+# Grok Build (formerly Cursor) extensions. Install: just editors-ext
 #
-# Captured from ~/.cursor/extensions. The old repo carried a 50-line
-# vscode_extensions.txt, but VS Code currently has 0 extensions installed
-# while Cursor has these. That list was stale, so this replaces it.
+# Captured from ~/.cursor/extensions, which the rename kept as the extension
+# folder. Re-capture after adding or removing extensions: just editors-ext-dump
+#
 
 anthropic.claude-code
 anysphere.cursorpyright
@@ -16,7 +16,6 @@ dotjoshjohnson.xml
 eamodio.gitlens
 elagil.pre-commit-helper
 esbenp.prettier-vscode
-extensions.json
 github.vscode-github-actions
 github.vscode-pull-request-github
 golang.go

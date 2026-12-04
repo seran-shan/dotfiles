@@ -1,4 +1,4 @@
-// Place your key bindings in this file to override the defaultsauto[]
+// Grok Build (formerly Cursor) key bindings. Copied into place by `just editors`.
 [
   {
     "key": "ctrl+shift+[Minus]",
