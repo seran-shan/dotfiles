@@ -369,28 +369,31 @@ doctor:
     zsh -n "$HOME/.zshrc" 2>/dev/null && echo "   ok      .zshrc syntax" || { echo "   FAIL    .zshrc syntax"; fail=1; }
     git config --file "$HOME/.gitconfig" --list >/dev/null 2>&1 && echo "   ok      .gitconfig" || { echo "   FAIL    .gitconfig"; fail=1; }
     ssh -F "$HOME/.ssh/config" -G github.com >/dev/null 2>&1 && echo "   ok      .ssh/config" || { echo "   FAIL    .ssh/config"; fail=1; }
-    echo "── no code inside iCloud (it belongs in ~/Developer)"
+    echo "── no repositories or dependency trees inside iCloud"
     # Repositories and dependency trees jam iCloud's sync queue and can
-    # corrupt .git (see conf.d/60-icloud-guard.zsh). Spotlight answers the
-    # dependency-tree half in milliseconds without walking cloud-only folders,
-    # but it does not index hidden folders, so .git gets a shallow find.
+    # corrupt .git (see conf.d/60-icloud-guard.zsh); live code belongs in
+    # ~/Developer. Plain source files are fine (kept school work stays in
+    # iCloud as files, history as a .git.bundle), so only the trees that do
+    # the damage count. Spotlight answers the dependency-tree half in
+    # milliseconds without walking cloud-only folders, but it does not index
+    # hidden folders, so .git and .venv get a shallow find.
     icloud="$HOME/Library/Mobile Documents/com~apple~CloudDocs"
     hits=""
     for root in "$HOME/Desktop" "$HOME/Documents" "$icloud"; do
         [[ -d "$root" ]] || continue
-        for marker in node_modules package.json pyproject.toml go.mod Cargo.toml __pycache__; do
+        for marker in node_modules __pycache__ Pods; do
             hits+="$(mdfind -onlyin "$root" "kMDItemFSName == \"$marker\"" 2>/dev/null)"$'\n'
         done
-        hits+="$(find "$root" -maxdepth 4 -name .git -prune -print 2>/dev/null)"$'\n'
+        hits+="$(find "$root" -maxdepth 8 \( -name .git -o -name .venv -o -name venv \) -prune -print 2>/dev/null)"$'\n'
     done
     # Top-level project folders only: one line per project, not per file.
-    projects="$(grep -v '^$' <<<"$hits" | sed -E 's#/(node_modules|__pycache__|\.git)(/.*)?$##; s#/(package\.json|pyproject\.toml|go\.mod|Cargo\.toml)$##' \
+    projects="$(grep -v '^$' <<<"$hits" | sed -E 's#/(node_modules|__pycache__|Pods|\.git|\.venv|venv)(/.*)?$##' \
         | sort -u | awk 'NR==1 || index($0, prev"/")!=1 {print; prev=$0}' || true)"
     if [[ -z "$projects" ]]; then
-        echo "   ok      Desktop, Documents and iCloud Drive hold no code"
+        echo "   ok      Desktop, Documents and iCloud Drive hold no repos or dependency trees"
     else
         n="$(wc -l <<<"$projects" | tr -d ' ')"
-        printf '   FAIL    %s code folder(s) in iCloud; move them to ~/Developer:\n' "$n"
+        printf '   FAIL    %s folder(s) in iCloud hold a repo or dependency tree; move to ~/Developer or slim them:\n' "$n"
         head -10 <<<"$projects" | sed "s#^$HOME#~#; s/^/             /"
         (( n > 10 )) && echo "             … and $((n - 10)) more"
         fail=1

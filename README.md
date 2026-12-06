@@ -186,7 +186,7 @@ Code lives in `~/Developer/<owner>/<repo>`, never in Desktop or Documents. Those
 
 `~/Developer` is Apple's own folder for code (Finder gives it a hammer icon) and iCloud never syncs it. Its backup is the git remote, so push branches often; uncommitted work there exists on one disk only, which Time Machine covers if you want it to. Renaming folders to `*.nosync` is not a supported iCloud feature and is not used.
 
-Two guards keep it that way. The `60-icloud-guard.zsh` module warns when `git clone`, `git init`, `npm/pnpm/bun install` and similar run inside an iCloud folder, and `just doctor` fails if any code project turns up in Desktop, Documents or iCloud Drive.
+Two guards keep it that way. The `60-icloud-guard.zsh` module warns when `git clone`, `git init`, `npm/pnpm/bun install` and similar run inside an iCloud folder, and `just doctor` fails if a repository (`.git`), a virtualenv or a dependency tree (`node_modules`, `__pycache__`, `Pods`) turns up in Desktop, Documents or iCloud Drive. Plain source files may stay: old school work is kept in iCloud as files, with its history in a single `<name>.git.bundle` (`git clone name.git.bundle` restores it).
 
 **This repository is not in iCloud either.** It lives at `~/dotfiles`, with GitHub as its sync. Symlinking configs out of iCloud Drive breaks on recent macOS, and Mackup's link mode, the best-known tool for that, now warns it corrupts app preferences on Sonoma and later. The relationship is one way: the dotfiles create `~/Developer` and guard the layout, and iCloud never holds them.
 
