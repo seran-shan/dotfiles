@@ -40,6 +40,9 @@ brew "gh"                     # GitHub CLI
 brew "git-delta"              # diff pager; configured in git/.gitconfig
 brew "git-lfs"
 brew "lazygit"                # terminal git UI
+tap "withgraphite/tap"
+brew "withgraphite/tap/graphite"  # `gt`, stacked pull requests. Not in homebrew-core,
+                              # where `graphite2` is an unrelated font library
 
 # ═══ Editor ══════════════════════════════════════════════════════════════════
 brew "neovim"                 # LazyVim config lives in nvim/
@@ -72,6 +75,9 @@ brew "helm"
 brew "argocd"
 brew "supabase"
 brew "mkcert"                 # locally-trusted dev certificates
+tap "hashicorp/tap"
+brew "hashicorp/tap/terraform"  # HashiCorp's own tap: homebrew-core dropped the
+                              # formula after the licence changed to BUSL
 
 # ═══ Databases ═══════════════════════════════════════════════════════════════
 # 15 reaches end of life in Nov 2027. 18 is the newest major with a long
@@ -126,6 +132,7 @@ cask "claude-code"
 cask "chatgpt"
 cask "codexbar"               # menu-bar usage limits for the coding agents
 cask "opencode-desktop"
+cask "t3-code"                # minimal GUI for coding agents
 
 # ═══ Work ════════════════════════════════════════════════════════════════════
 cask "microsoft-outlook"
@@ -136,6 +143,9 @@ cask "microsoft-powerpoint"
 cask "onedrive"
 cask "slack"
 cask "granola"                # meeting notes
+cask "zoom"
+cask "windows-app"            # Microsoft's remote desktop client
+cask "whatsapp"
 
 # ═══ System and utilities ════════════════════════════════════════════════════
 cask "raycast"                # free tier: snippets, extensions. Spotlight in macOS 26/27
@@ -147,6 +157,8 @@ cask "tailscale-app"          # standalone app (bundles the `tailscale` CLI). Si
                               # Tailscale Funnel also replaces ngrok for public URLs
 cask "google-chrome"        # NOT the daily browser (Safari is). Kept for agent-browser,
                               # which drives signed Chrome so passkeys and Touch ID work
+cask "mole-app"               # tw93's Mac cleaner, as an app. The `mole` formula is
+                              # the same tool's CLI, not an SSH tunnel tool
 cask "iina"                   # video player, native macOS UI
 cask "spotify"
 # Port Menu (dev servers by port, in the menu bar) has no cask: `just port-menu`
@@ -166,9 +178,6 @@ cask "vercel"                 # likewise; `brew "vercel"` no longer resolves
 # vlc             IINA covers playback with a native UI
 # ngrok           Tailscale Funnel covers public URLs without another account
 # postgresql@15   end of life Nov 2027; @18 instead
-# mole            the Homebrew formula of this name is tw93's "deep clean your
-#                 Mac" utility, NOT the davrodpin SSH tunnel tool it was listed
-#                 as. Use ssh -L / LocalForward in ~/.ssh/config.local instead
 # sl              ASCII train joke package
 # sshpass         password-based SSH; discouraged, and keys are in use
 # msodbcsql18     MS SQL ODBC driver, no longer needed

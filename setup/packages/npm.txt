@@ -19,6 +19,9 @@
 wrangler
 prisma
 
+# ─── Finance ─────────────────────────────────────────────────────────────────
+@revolut/revolut-x-cli
+
 # ─── Browser automation ──────────────────────────────────────────────────────
 # agent-browser runs real Chrome via ~/.agent-browser/chrome-launchservices.sh
 # (agent-browser/ stow package); `agent-browser install` (Chrome for Testing) is not needed.
