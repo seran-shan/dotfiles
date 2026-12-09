@@ -103,6 +103,31 @@ defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 \
   "<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1048576</integer></array><key>type</key><string>standard</string></dict></dict>"
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
 
+# ─── Spotlight ───────────────────────────────────────────────────────────────
+# Keep ~/Developer out of Spotlight, the same as adding it under System
+# Settings > Spotlight > Search Privacy. Repos churn the index with build
+# output and dependency trees, and Raycast finds files with its own index.
+# The list lives in a root-only plist that macOS also guards for privacy, so
+# a terminal without Full Disk Access may be refused even with sudo.
+# Restarting mds makes it reread the list and drop the folder from the index.
+# Reversing: remove Developer from that list.
+spotlight_cfg=/System/Volumes/Data/.Spotlight-V100/VolumeConfiguration.plist
+if ! sudo plutil -lint "$spotlight_cfg" >/dev/null; then
+  echo "error: cannot read $spotlight_cfg; give your terminal Full Disk Access (System Settings > Privacy & Security)" >&2
+  exit 1
+fi
+# A Mac that has never had an exclusion has no Exclusions key yet.
+if sudo plutil -extract Exclusions xml1 -o /dev/null "$spotlight_cfg" 2>/dev/null; then
+  exclusions="$(sudo plutil -extract Exclusions xml1 -o - "$spotlight_cfg")"
+else
+  sudo plutil -insert Exclusions -array "$spotlight_cfg"
+  exclusions=""
+fi
+if [[ "$exclusions" != *"<string>$HOME/Developer</string>"* ]]; then
+  sudo plutil -insert Exclusions -string "$HOME/Developer" -append "$spotlight_cfg"
+  sudo killall mds
+fi
+
 # ─── Screenshots ─────────────────────────────────────────────────────────────
 
 # Screenshots go to the Desktop, Apple's default. The Desktop is the inbox:
