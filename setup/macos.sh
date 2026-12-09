@@ -104,13 +104,25 @@ defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 \
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
 
 # ─── Spotlight ───────────────────────────────────────────────────────────────
-# Keep ~/Developer out of Spotlight, the same as adding it under System
-# Settings > Spotlight > Search Privacy. Repos churn the index with build
-# output and dependency trees, and Raycast finds files with its own index.
+# Keep these folders out of Spotlight, the same as adding them under System
+# Settings > Spotlight > Search Privacy:
+#   ~/Developer: repos churn the index with build output and dependency trees,
+#     and Raycast finds files with its own index.
+#   The coding agents' app folders: thousands of session and state files that
+#     change constantly and never belong in search results (5,050 indexed for
+#     Claude alone, Dec 2026). Their dot-folders (~/.claude, ~/.codex, ...) need
+#     no entry: Spotlight already skips hidden folders.
 # The list lives in a root-only plist that macOS also guards for privacy, so
 # a terminal without Full Disk Access may be refused even with sudo.
-# Restarting mds makes it reread the list and drop the folder from the index.
-# Reversing: remove Developer from that list.
+# Restarting mds makes it reread the list and drop the folders from the index.
+# A folder that does not exist yet is skipped; run this again once the app
+# has created it. Reversing: remove the folder from that list.
+spotlight_excluded=(
+  "$HOME/Developer"
+  "$HOME/Library/Application Support/Claude"
+  "$HOME/Library/Application Support/Codex"
+  "$HOME/Library/Application Support/Cursor"
+)
 spotlight_cfg=/System/Volumes/Data/.Spotlight-V100/VolumeConfiguration.plist
 if ! sudo plutil -lint "$spotlight_cfg" >/dev/null; then
   echo "error: cannot read $spotlight_cfg; give your terminal Full Disk Access (System Settings > Privacy & Security)" >&2
@@ -123,8 +135,16 @@ else
   sudo plutil -insert Exclusions -array "$spotlight_cfg"
   exclusions=""
 fi
-if [[ "$exclusions" != *"<string>$HOME/Developer</string>"* ]]; then
-  sudo plutil -insert Exclusions -string "$HOME/Developer" -append "$spotlight_cfg"
+spotlight_changed=false
+for folder in "${spotlight_excluded[@]}"; do
+  if [[ ! -d "$folder" ]]; then
+    echo "Spotlight: skipping $folder, which does not exist yet"
+  elif [[ "$exclusions" != *"<string>$folder</string>"* ]]; then
+    sudo plutil -insert Exclusions -string "$folder" -append "$spotlight_cfg"
+    spotlight_changed=true
+  fi
+done
+if $spotlight_changed; then
   sudo killall mds
 fi
 
