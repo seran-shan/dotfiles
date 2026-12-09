@@ -196,7 +196,10 @@ tools:
     # Installed in one npm call so dependencies resolve together.
     pkgs=()
     while IFS= read -r p; do [[ -n "$p" ]] && pkgs+=("$p"); done < <(strip "{{DOTFILES}}/setup/packages/npm.txt")
-    [[ ${#pkgs[@]} -gt 0 ]] && npm install -g "${pkgs[@]}"
+    # npm skips install scripts unless allowed. omo-ai's prepares its engine and
+    # needs esbuild's and protobufjs's; opencode-ai's only copies a binary that
+    # is already in place, so it stays off.
+    [[ ${#pkgs[@]} -gt 0 ]] && npm install -g --allow-scripts=omo-ai,esbuild,protobufjs "${pkgs[@]}"
 
     echo "── pnpm"
     while read -r p; do [[ -n "$p" ]] && pnpm add -g "$p"; done < <(strip "{{DOTFILES}}/setup/packages/pnpm.txt")
@@ -212,12 +215,14 @@ tools-check:
     #!/usr/bin/env bash
     set -euo pipefail
     strip() { grep -vE '^\s*(#|$)' "$1" || true; }
+    # Compare names only: drop a version pin (name@1.2.3), keeping a scope's leading @
+    npm_manifest() { strip "{{DOTFILES}}/setup/packages/npm.txt" | sed -E 's/(.)@[^/@]+$/\1/' | sort -u; }
     echo "── npm: installed but not in setup/packages/npm.txt"
     comm -23 <(npm ls -g --depth=0 --parseable 2>/dev/null | sed '1d; s|.*/node_modules/||' | sort -u) \
-             <(strip "{{DOTFILES}}/setup/packages/npm.txt" | sort -u) | sed 's/^/   /'
+             <(npm_manifest) | sed 's/^/   /'
     echo "── npm: in manifest but NOT installed"
     comm -13 <(npm ls -g --depth=0 --parseable 2>/dev/null | sed '1d; s|.*/node_modules/||' | sort -u) \
-             <(strip "{{DOTFILES}}/setup/packages/npm.txt" | sort -u) | sed 's/^/   /'
+             <(npm_manifest) | sed 's/^/   /'
 
 # ─── Copy-deployed tools (COPY_PKGS) ─────────────────────────────────────────
 

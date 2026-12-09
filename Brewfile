@@ -131,7 +131,7 @@ cask "claude"                 # desktop app
 cask "claude-code"
 cask "chatgpt"
 cask "codexbar"               # menu-bar usage limits for the coding agents
-cask "opencode-desktop"
+cask "opencode-desktop"        # the opencode CLI is pinned in setup/packages/npm.txt
 cask "t3-code"                # minimal GUI for coding agents
 
 # ═══ Work ════════════════════════════════════════════════════════════════════

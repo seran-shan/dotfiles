@@ -14,6 +14,13 @@
 
 # ─── AI tooling ──────────────────────────────────────────────────────────────
 @openai/codex
+# Pinned to the last 1.x: oh-my-openagent (omo) supports OpenCode 1.4 and later
+# but only partly runs on OpenCode 2, which is what `brew "opencode"` installs.
+opencode-ai@1.19.6
+# OmO Native: the standalone `omo` agent, alongside the OpenCode plugin edition
+# for comparison. Its install script prepares the engine (see allow-scripts in
+# the justfile). Settings and sign-ins live in ~/.omo/agent, which is not tracked.
+omo-ai
 
 # ─── Cloud and database ──────────────────────────────────────────────────────
 wrangler
